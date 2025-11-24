@@ -26,7 +26,7 @@ jobs:
           bun init -y
         fi
 
-    - name: Add dayjs from git (latest)
+    - name: Add dayjs from git
       run: |
         echo "🚀 Adding dayjs from git..."
         bun add dayjs@git+https://github.com/iamkun/dayjs.git
@@ -39,7 +39,7 @@ jobs:
         fi
       continue-on-error: true
 
-    - name: Add lodash from git+ssh (4.17.21)
+    - name: Add lodash from git+ssh
       run: |
         echo "🚀 Adding lodash from git+ssh..."
         bun add lodash@git+ssh://github.com/lodash/lodash.git#4.17.21
@@ -52,7 +52,7 @@ jobs:
         fi
       continue-on-error: true
 
-    - name: Add moment from git@github (2.30.1)
+    - name: Add moment from git@github
       run: |
         echo "🚀 Adding moment from git@github..."
         bun add moment@git@github.com:moment/moment.git
@@ -65,7 +65,7 @@ jobs:
         fi
       continue-on-error: true
 
-    - name: Add zod from github (4.1.12)
+    - name: Add zod from github
       run: |
         echo "🚀 Adding zod from github..."
         bun add zod@github:colinhacks/zod
@@ -78,10 +78,10 @@ jobs:
         fi
       continue-on-error: true
 
-    - name: Add react from npm (19.2.0)
+    - name: Add react from npm tarball
       run: |
-        echo "🚀 Adding react from npm..."
-        bun add react@19.2.0
+        echo "🚀 Adding react from npm tarball..."
+        bun add react@https://registry.npmjs.org/react/-/react-18.2.0.tgz
         if [ $? -eq 0 ]; then
           echo "✅ react added successfully"
           echo "📦 react version info:"
@@ -91,10 +91,10 @@ jobs:
         fi
       continue-on-error: true
 
-    - name: Add bun-types from npm (1.3.2)
+    - name: Add bun-types from npm
       run: |
         echo "🚀 Adding bun-types from npm..."
-        bun add bun-types@npm:@types/bun@1.3.2
+        bun add bun-types@npm:@types/bun
         if [ $? -eq 0 ]; then
           echo "✅ bun-types added successfully"
           echo "📦 bun-types version info:"
@@ -109,3 +109,51 @@ jobs:
 
     - name: Display installed packages
       run: bun pm ls
+
+    - name: Generate installation summary
+      run: |
+        echo "## 📦 Package Installation Summary" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+
+        # Check each package and add to summary
+        if bun pm ls dayjs >/dev/null 2>&1; then
+          echo "✅ **dayjs** - Successfully installed from git" >> $GITHUB_STEP_SUMMARY
+        else
+          echo "❌ **dayjs** - Failed to install" >> $GITHUB_STEP_SUMMARY
+        fi
+
+        if bun pm ls lodash >/dev/null 2>&1; then
+          echo "✅ **lodash** - Successfully installed from git+ssh (4.17.21)" >> $GITHUB_STEP_SUMMARY
+        else
+          echo "❌ **lodash** - Failed to install" >> $GITHUB_STEP_SUMMARY
+        fi
+
+        if bun pm ls moment >/dev/null 2>&1; then
+          echo "✅ **moment** - Successfully installed from git@github" >> $GITHUB_STEP_SUMMARY
+        else
+          echo "❌ **moment** - Failed to install" >> $GITHUB_STEP_SUMMARY
+        fi
+
+        if bun pm ls zod >/dev/null 2>&1; then
+          echo "✅ **zod** - Successfully installed from github shorthand" >> $GITHUB_STEP_SUMMARY
+        else
+          echo "❌ **zod** - Failed to install" >> $GITHUB_STEP_SUMMARY
+        fi
+
+        if bun pm ls react >/dev/null 2>&1; then
+          echo "✅ **react** - Successfully installed from npm tarball (18.2.0)" >> $GITHUB_STEP_SUMMARY
+        else
+          echo "❌ **react** - Failed to install" >> $GITHUB_STEP_SUMMARY
+        fi
+
+        if bun pm ls bun-types >/dev/null 2>&1; then
+          echo "✅ **bun-types** - Successfully installed from npm" >> $GITHUB_STEP_SUMMARY
+        else
+          echo "❌ **bun-types** - Failed to install" >> $GITHUB_STEP_SUMMARY
+        fi
+
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "### 📋 Final package.json" >> $GITHUB_STEP_SUMMARY
+        echo "\`\`\`json" >> $GITHUB_STEP_SUMMARY
+        cat package.json >> $GITHUB_STEP_SUMMARY
+        echo "\`\`\`" >> $GITHUB_STEP_SUMMARY

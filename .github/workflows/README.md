@@ -17,21 +17,25 @@ This repository contains two GitHub workflows that test installing packages usin
 1. **Checkout code**: Gets the latest version of the repository
 2. **Setup Bun**: Installs the latest version of Bun
 3. **Initialize package.json**: Creates a package.json file if it doesn't exist
-4. **Add packages individually**: Installs each package using `bun add` with latest versions and robust error handling:
+4. **Add packages individually**: Installs each package using `bun add` with the exact specifications from the original configuration and robust error handling:
    - Each package addition step includes:
      - 🚀 Clear logging of the installation attempt
      - ✅ Success confirmation when package is added
      - 📦 Version information display after installation
      - ❌ Failure notice with continuation to next package
      - `continue-on-error: true` ensures workflow continues even if individual packages fail
-   - Packages installed:
-     - `dayjs` from git HTTPS (latest from main branch)
-     - `lodash` from git+ssh (4.17.21)
-     - `moment` from git@github (2.30.1)
-     - `zod` from github shorthand (4.1.12)
-     - `react` from npm registry (19.2.0)
-     - `bun-types` from npm registry (1.3.2)
+   - Packages installed with exact specifications:
+     - `dayjs`: `git+https://github.com/iamkun/dayjs.git`
+     - `lodash`: `git+ssh://github.com/lodash/lodash.git#4.17.21`
+     - `moment`: `git@github.com:moment/moment.git`
+     - `zod`: `github:colinhacks/zod`
+     - `react`: `https://registry.npmjs.org/react/-/react-18.2.0.tgz`
+     - `bun-types`: `npm:@types/bun`
 5. **Display results**: Shows the final package.json and installed packages
+6. **Generate Installation Summary**: Creates a comprehensive GitHub Actions summary showing:
+   - ✅ Successfully installed packages with their source
+   - ❌ Failed installations
+   - 📋 Complete final package.json content
 
 ## Triggers
 
@@ -44,19 +48,31 @@ The workflows run on:
 
 The workflows test various package installation methods with their latest versions:
 
-### Git Sources:
-- **dayjs**: `git+https://github.com/iamkun/dayjs.git` (latest from main branch)
-- **lodash**: `git+ssh://github.com/lodash/lodash.git#4.17.21` (4.17.21 - latest stable)
-- **moment**: `git@github.com:moment/moment.git` (2.30.1)
-- **zod**: `github:colinhacks/zod` (4.1.12)
+### Package Sources and Exact Specifications:
 
-### NPM Registry:
-- **react**: `19.2.0` (latest stable version)
-- **bun-types**: `npm:@types/bun@1.3.2` (latest TypeScript definitions)
+The workflows test various package installation methods with the exact specifications from the original configuration:
 
-### Note on Package Versions:
-- **lodash**: 4.17.21 remains the latest stable version (legacy but still maintained)
-- **react**: Now using version 19.2.0 instead of the older 18.2.0 tarball
-- **zod**: Using the latest v4.x release for improved performance and TypeScript support
-- **dayjs**: Installing directly from git to get the absolute latest commits
-- **moment**: Still actively maintained, now at version 2.30.1
+#### Git Sources:
+- **dayjs**: `git+https://github.com/iamkun/dayjs.git`
+- **lodash**: `git+ssh://github.com/lodash/lodash.git#4.17.21`
+- **moment**: `git@github.com:moment/moment.git`
+- **zod**: `github:colinhacks/zod`
+
+#### NPM Registry:
+- **react**: `https://registry.npmjs.org/react/-/react-18.2.0.tgz` (npm tarball)
+- **bun-types**: `npm:@types/bun` (npm registry)
+
+#### Installation Method Testing:
+- **Git HTTPS**: Tests direct git repository installation
+- **Git SSH**: Tests SSH-based git installation with specific commit/branch
+- **Git GitHub**: Tests GitHub shorthand syntax
+- **GitHub shorthand**: Tests `github:user/repo` syntax
+- **npm tarball**: Tests direct tarball installation from npm registry
+- **npm registry**: Tests scoped package installation via npm registry
+
+#### GitHub Actions Summary:
+Each workflow generates a comprehensive summary that includes:
+- ✅ List of successfully installed packages with their installation method
+- ❌ List of failed installations with clear failure indication
+- 📋 Complete package.json content after all installations
+- Clear visibility into which packages worked and which didn't
