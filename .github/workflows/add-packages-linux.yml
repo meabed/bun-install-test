@@ -121,6 +121,7 @@ jobs:
         CPU_INFO=$(lscpu | grep "Model name:" | cut -d':' -f2- | xargs)
         MEMORY_INFO=$(free -h | grep "Mem:" | awk '{print $2}')
         BUN_VERSION=$(bun --version)
+        GIT_VERSION=$(git --version)
 
         echo "## 🖥️ System Information (Linux)" >> $GITHUB_STEP_SUMMARY
         echo "" >> $GITHUB_STEP_SUMMARY
@@ -131,6 +132,7 @@ jobs:
         echo "🖥️ **CPU**: $CPU_INFO" >> $GITHUB_STEP_SUMMARY
         echo "🧠 **Memory**: $MEMORY_INFO" >> $GITHUB_STEP_SUMMARY
         echo "🥟 **Bun Version**: $BUN_VERSION" >> $GITHUB_STEP_SUMMARY
+        echo "🔧 **Git Version**: $GIT_VERSION" >> $GITHUB_STEP_SUMMARY
         echo "" >> $GITHUB_STEP_SUMMARY
 
         echo "## 📦 Package Installation Summary" >> $GITHUB_STEP_SUMMARY

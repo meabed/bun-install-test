@@ -127,6 +127,7 @@ jobs:
         CPU_INFO=$(sysctl -n machdep.cpu.brand_string)
         MEMORY_SIZE=$(sysctl -n hw.memsize | awk '{print $1/1024/1024/1024 " GB"}')
         BUN_VERSION=$(bun --version)
+        GIT_VERSION=$(git --version)
 
         echo "## 🖥️ System Information (macOS)" >> $GITHUB_STEP_SUMMARY
         echo "" >> $GITHUB_STEP_SUMMARY
@@ -142,6 +143,7 @@ jobs:
         echo "🔥 **CPU**: $CPU_INFO" >> $GITHUB_STEP_SUMMARY
         echo "🧠 **Memory**: $MEMORY_SIZE" >> $GITHUB_STEP_SUMMARY
         echo "🥟 **Bun Version**: $BUN_VERSION" >> $GITHUB_STEP_SUMMARY
+        echo "🔧 **Git Version**: $GIT_VERSION" >> $GITHUB_STEP_SUMMARY
         echo "" >> $GITHUB_STEP_SUMMARY
 
         echo "## 📦 Package Installation Summary" >> $GITHUB_STEP_SUMMARY
