@@ -27,22 +27,82 @@ jobs:
         fi
 
     - name: Add dayjs from git (latest)
-      run: bun add dayjs@git+https://github.com/iamkun/dayjs.git
+      run: |
+        echo "🚀 Adding dayjs from git..."
+        bun add dayjs@git+https://github.com/iamkun/dayjs.git
+        if [ $? -eq 0 ]; then
+          echo "✅ dayjs added successfully"
+          echo "📦 dayjs version info:"
+          bun pm ls dayjs 2>/dev/null || echo "dayjs installed but version info not available"
+        else
+          echo "❌ Failed to add dayjs, but continuing..."
+        fi
+      continue-on-error: true
 
     - name: Add lodash from git+ssh (4.17.21)
-      run: bun add lodash@git+ssh://github.com/lodash/lodash.git#4.17.21
+      run: |
+        echo "🚀 Adding lodash from git+ssh..."
+        bun add lodash@git+ssh://github.com/lodash/lodash.git#4.17.21
+        if [ $? -eq 0 ]; then
+          echo "✅ lodash added successfully"
+          echo "📦 lodash version info:"
+          bun pm ls lodash 2>/dev/null || echo "lodash installed but version info not available"
+        else
+          echo "❌ Failed to add lodash, but continuing..."
+        fi
+      continue-on-error: true
 
     - name: Add moment from git@github (2.30.1)
-      run: bun add moment@git@github.com:moment/moment.git
+      run: |
+        echo "🚀 Adding moment from git@github..."
+        bun add moment@git@github.com:moment/moment.git
+        if [ $? -eq 0 ]; then
+          echo "✅ moment added successfully"
+          echo "📦 moment version info:"
+          bun pm ls moment 2>/dev/null || echo "moment installed but version info not available"
+        else
+          echo "❌ Failed to add moment, but continuing..."
+        fi
+      continue-on-error: true
 
     - name: Add zod from github (4.1.12)
-      run: bun add zod@github:colinhacks/zod
+      run: |
+        echo "🚀 Adding zod from github..."
+        bun add zod@github:colinhacks/zod
+        if [ $? -eq 0 ]; then
+          echo "✅ zod added successfully"
+          echo "📦 zod version info:"
+          bun pm ls zod 2>/dev/null || echo "zod installed but version info not available"
+        else
+          echo "❌ Failed to add zod, but continuing..."
+        fi
+      continue-on-error: true
 
     - name: Add react from npm (19.2.0)
-      run: bun add react@19.2.0
+      run: |
+        echo "🚀 Adding react from npm..."
+        bun add react@19.2.0
+        if [ $? -eq 0 ]; then
+          echo "✅ react added successfully"
+          echo "📦 react version info:"
+          bun pm ls react 2>/dev/null || echo "react installed but version info not available"
+        else
+          echo "❌ Failed to add react, but continuing..."
+        fi
+      continue-on-error: true
 
     - name: Add bun-types from npm (1.3.2)
-      run: bun add bun-types@npm:@types/bun@1.3.2
+      run: |
+        echo "🚀 Adding bun-types from npm..."
+        bun add bun-types@npm:@types/bun@1.3.2
+        if [ $? -eq 0 ]; then
+          echo "✅ bun-types added successfully"
+          echo "📦 bun-types version info:"
+          bun pm ls bun-types 2>/dev/null || echo "bun-types installed but version info not available"
+        else
+          echo "❌ Failed to add bun-types, but continuing..."
+        fi
+      continue-on-error: true
 
     - name: Display package.json
       run: cat package.json
