@@ -29,7 +29,7 @@ jobs:
     - name: Add dayjs from git
       run: |
         echo "🚀 Adding dayjs from git..."
-        bun add dayjs@git+https://github.com/iamkun/dayjs.git
+        bun add git+https://github.com/iamkun/dayjs.git
         if [ $? -eq 0 ]; then
           echo "✅ dayjs added successfully"
           echo "📦 dayjs version info:"
@@ -42,7 +42,7 @@ jobs:
     - name: Add lodash from git+ssh
       run: |
         echo "🚀 Adding lodash from git+ssh..."
-        bun add lodash@git+ssh://github.com/lodash/lodash.git#4.17.21
+        bun add git+ssh://github.com/lodash/lodash.git#4.17.21
         if [ $? -eq 0 ]; then
           echo "✅ lodash added successfully"
           echo "📦 lodash version info:"
@@ -55,7 +55,7 @@ jobs:
     - name: Add moment from git@github
       run: |
         echo "🚀 Adding moment from git@github..."
-        bun add moment@git@github.com:moment/moment.git
+        bun add git@github.com:moment/moment.git
         if [ $? -eq 0 ]; then
           echo "✅ moment added successfully"
           echo "📦 moment version info:"
@@ -68,7 +68,7 @@ jobs:
     - name: Add zod from github
       run: |
         echo "🚀 Adding zod from github..."
-        bun add zod@github:colinhacks/zod
+        bun add github:colinhacks/zod
         if [ $? -eq 0 ]; then
           echo "✅ zod added successfully"
           echo "📦 zod version info:"
@@ -81,7 +81,7 @@ jobs:
     - name: Add react from npm tarball
       run: |
         echo "🚀 Adding react from npm tarball..."
-        bun add react@https://registry.npmjs.org/react/-/react-18.2.0.tgz
+        bun add https://registry.npmjs.org/react/-/react-18.2.0.tgz
         if [ $? -eq 0 ]; then
           echo "✅ react added successfully"
           echo "📦 react version info:"
@@ -94,7 +94,7 @@ jobs:
     - name: Add bun-types from npm
       run: |
         echo "🚀 Adding bun-types from npm..."
-        bun add bun-types@npm:@types/bun
+        bun add npm:@types/bun
         if [ $? -eq 0 ]; then
           echo "✅ bun-types added successfully"
           echo "📦 bun-types version info:"
