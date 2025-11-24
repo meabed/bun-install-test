@@ -112,6 +112,38 @@ jobs:
 
     - name: Generate installation summary
       run: |
+        # Get comprehensive system information using system_profiler
+        SYSTEM_PROFILER=$(system_profiler SPSoftwareDataType)
+        MACOS_VERSION=$(echo "$SYSTEM_PROFILER" | grep "System Version:" | cut -d':' -f2- | xargs)
+        KERNEL_VERSION=$(echo "$SYSTEM_PROFILER" | grep "Kernel Version:" | cut -d':' -f2- | xargs)
+        BOOT_VOLUME=$(echo "$SYSTEM_PROFILER" | grep "Boot Volume:" | cut -d':' -f2- | xargs)
+        COMPUTER_NAME=$(echo "$SYSTEM_PROFILER" | grep "Computer Name:" | cut -d':' -f2- | xargs)
+        USERNAME=$(echo "$SYSTEM_PROFILER" | grep "User Name:" | cut -d':' -f2- | xargs)
+        SECURE_VM=$(echo "$SYSTEM_PROFILER" | grep "System Integrity Protection:" | cut -d':' -f2- | xargs)
+
+        # Additional hardware info
+        HARDWARE_MODEL=$(sysctl -n hw.model)
+        ARCHITECTURE=$(uname -m)
+        CPU_INFO=$(sysctl -n machdep.cpu.brand_string)
+        MEMORY_SIZE=$(sysctl -n hw.memsize | awk '{print $1/1024/1024/1024 " GB"}')
+        BUN_VERSION=$(bun --version)
+
+        echo "## 🖥️ System Information (macOS)" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "🍎 **System Version**: $MACOS_VERSION" >> $GITHUB_STEP_SUMMARY
+        echo "🔧 **Kernel Version**: $KERNEL_VERSION" >> $GITHUB_STEP_SUMMARY
+        echo "💾 **Boot Volume**: $BOOT_VOLUME" >> $GITHUB_STEP_SUMMARY
+        echo "🖥️ **Computer Name**: $COMPUTER_NAME" >> $GITHUB_STEP_SUMMARY
+        echo "👤 **User Name**: $USERNAME" >> $GITHUB_STEP_SUMMARY
+        echo "🔒 **System Integrity Protection**: $SECURE_VM" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "🖥️ **Hardware Model**: $HARDWARE_MODEL" >> $GITHUB_STEP_SUMMARY
+        echo "💻 **Architecture**: $ARCHITECTURE" >> $GITHUB_STEP_SUMMARY
+        echo "🔥 **CPU**: $CPU_INFO" >> $GITHUB_STEP_SUMMARY
+        echo "🧠 **Memory**: $MEMORY_SIZE" >> $GITHUB_STEP_SUMMARY
+        echo "🥟 **Bun Version**: $BUN_VERSION" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+
         echo "## 📦 Package Installation Summary" >> $GITHUB_STEP_SUMMARY
         echo "" >> $GITHUB_STEP_SUMMARY
 

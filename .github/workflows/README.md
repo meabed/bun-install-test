@@ -1,6 +1,6 @@
 # GitHub Workflows for Bun Package Installation
 
-This repository contains two GitHub workflows that test installing packages using Bun on different operating systems.
+This repository contains three GitHub workflows that test installing packages using Bun on different operating systems.
 
 ## Workflows
 
@@ -11,6 +11,10 @@ This repository contains two GitHub workflows that test installing packages usin
 ### 2. Add Packages on macOS (`add-packages-macos.yml`)
 - **Platform**: macOS (latest)
 - **Purpose**: Tests individual package installation on macOS
+
+### 3. Add Packages on macOS 26 (`add-packages-macos-26.yml`)
+- **Platform**: macOS 26 (Tahoe)
+- **Purpose**: Tests individual package installation on macOS 26 specifically
 
 ## What Each Workflow Does
 
@@ -76,3 +80,8 @@ Each workflow generates a comprehensive summary that includes:
 - ❌ List of failed installations with clear failure indication
 - 📋 Complete package.json content after all installations
 - Clear visibility into which packages worked and which didn't
+
+#### Platform-Specific Testing:
+- **Linux**: Tests package installation on Ubuntu with detailed system information
+- **macOS Latest**: Tests package installation on the latest stable macOS version
+- **macOS 26**: Tests package installation specifically on macOS 26 (Tahoe) for version-specific compatibility

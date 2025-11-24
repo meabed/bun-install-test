@@ -1,0 +1,191 @@
+name: Add Packages on macOS 26
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  add-packages:
+    runs-on: macos-26
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v6
+
+    - name: Setup Bun
+      uses: oven-sh/setup-bun@v2
+      with:
+        bun-version: latest
+
+    - name: Initialize package.json if it doesn't exist
+      run: |
+        if [ ! -f package.json ]; then
+          bun init -y
+        fi
+
+    - name: Add dayjs from git
+      run: |
+        echo "🚀 Adding dayjs from git..."
+        bun add git+https://github.com/iamkun/dayjs.git
+        if [ $? -eq 0 ]; then
+          echo "✅ dayjs added successfully"
+          echo "📦 dayjs version info:"
+          bun pm ls dayjs 2>/dev/null || echo "dayjs installed but version info not available"
+        else
+          echo "❌ Failed to add dayjs, but continuing..."
+        fi
+      continue-on-error: true
+
+    - name: Add lodash from git+ssh
+      run: |
+        echo "🚀 Adding lodash from git+ssh..."
+        bun add git+ssh://github.com/lodash/lodash.git#4.17.21
+        if [ $? -eq 0 ]; then
+          echo "✅ lodash added successfully"
+          echo "📦 lodash version info:"
+          bun pm ls lodash 2>/dev/null || echo "lodash installed but version info not available"
+        else
+          echo "❌ Failed to add lodash, but continuing..."
+        fi
+      continue-on-error: true
+
+    - name: Add moment from git@github
+      run: |
+        echo "🚀 Adding moment from git@github..."
+        bun add git@github.com:moment/moment.git
+        if [ $? -eq 0 ]; then
+          echo "✅ moment added successfully"
+          echo "📦 moment version info:"
+          bun pm ls moment 2>/dev/null || echo "moment installed but version info not available"
+        else
+          echo "❌ Failed to add moment, but continuing..."
+        fi
+      continue-on-error: true
+
+    - name: Add zod from github
+      run: |
+        echo "🚀 Adding zod from github..."
+        bun add github:colinhacks/zod
+        if [ $? -eq 0 ]; then
+          echo "✅ zod added successfully"
+          echo "📦 zod version info:"
+          bun pm ls zod 2>/dev/null || echo "zod installed but version info not available"
+        else
+          echo "❌ Failed to add zod, but continuing..."
+        fi
+      continue-on-error: true
+
+    - name: Add react from npm tarball
+      run: |
+        echo "🚀 Adding react from npm tarball..."
+        bun add https://registry.npmjs.org/react/-/react-18.2.0.tgz
+        if [ $? -eq 0 ]; then
+          echo "✅ react added successfully"
+          echo "📦 react version info:"
+          bun pm ls react 2>/dev/null || echo "react installed but version info not available"
+        else
+          echo "❌ Failed to add react, but continuing..."
+        fi
+      continue-on-error: true
+
+    - name: Add bun-types from npm
+      run: |
+        echo "🚀 Adding bun-types from npm..."
+        bun add npm:@types/bun
+        if [ $? -eq 0 ]; then
+          echo "✅ bun-types added successfully"
+          echo "📦 bun-types version info:"
+          bun pm ls bun-types 2>/dev/null || echo "bun-types installed but version info not available"
+        else
+          echo "❌ Failed to add bun-types, but continuing..."
+        fi
+      continue-on-error: true
+
+    - name: Display package.json
+      run: cat package.json
+
+    - name: Display installed packages
+      run: bun pm ls
+
+    - name: Generate installation summary
+      run: |
+        # Get comprehensive system information using system_profiler
+        SYSTEM_PROFILER=$(system_profiler SPSoftwareDataType)
+        MACOS_VERSION=$(echo "$SYSTEM_PROFILER" | grep "System Version:" | cut -d':' -f2- | xargs)
+        KERNEL_VERSION=$(echo "$SYSTEM_PROFILER" | grep "Kernel Version:" | cut -d':' -f2- | xargs)
+        BOOT_VOLUME=$(echo "$SYSTEM_PROFILER" | grep "Boot Volume:" | cut -d':' -f2- | xargs)
+        COMPUTER_NAME=$(echo "$SYSTEM_PROFILER" | grep "Computer Name:" | cut -d':' -f2- | xargs)
+        USERNAME=$(echo "$SYSTEM_PROFILER" | grep "User Name:" | cut -d':' -f2- | xargs)
+        SECURE_VM=$(echo "$SYSTEM_PROFILER" | grep "System Integrity Protection:" | cut -d':' -f2- | xargs)
+
+        # Additional hardware info
+        HARDWARE_MODEL=$(sysctl -n hw.model)
+        ARCHITECTURE=$(uname -m)
+        CPU_INFO=$(sysctl -n machdep.cpu.brand_string)
+        MEMORY_SIZE=$(sysctl -n hw.memsize | awk '{print $1/1024/1024/1024 " GB"}')
+        BUN_VERSION=$(bun --version)
+
+        echo "## 🖥️ System Information (macOS 26)" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "🍎 **System Version**: $MACOS_VERSION" >> $GITHUB_STEP_SUMMARY
+        echo "🔧 **Kernel Version**: $KERNEL_VERSION" >> $GITHUB_STEP_SUMMARY
+        echo "💾 **Boot Volume**: $BOOT_VOLUME" >> $GITHUB_STEP_SUMMARY
+        echo "🖥️ **Computer Name**: $COMPUTER_NAME" >> $GITHUB_STEP_SUMMARY
+        echo "👤 **User Name**: $USERNAME" >> $GITHUB_STEP_SUMMARY
+        echo "🔒 **System Integrity Protection**: $SECURE_VM" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "🖥️ **Hardware Model**: $HARDWARE_MODEL" >> $GITHUB_STEP_SUMMARY
+        echo "💻 **Architecture**: $ARCHITECTURE" >> $GITHUB_STEP_SUMMARY
+        echo "🔥 **CPU**: $CPU_INFO" >> $GITHUB_STEP_SUMMARY
+        echo "🧠 **Memory**: $MEMORY_SIZE" >> $GITHUB_STEP_SUMMARY
+        echo "🥟 **Bun Version**: $BUN_VERSION" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+
+        echo "## 📦 Package Installation Summary" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+
+        # Check each package and add to summary
+        if bun pm ls dayjs >/dev/null 2>&1; then
+          echo "✅ **dayjs** - Successfully installed from git" >> $GITHUB_STEP_SUMMARY
+        else
+          echo "❌ **dayjs** - Failed to install" >> $GITHUB_STEP_SUMMARY
+        fi
+
+        if bun pm ls lodash >/dev/null 2>&1; then
+          echo "✅ **lodash** - Successfully installed from git+ssh (4.17.21)" >> $GITHUB_STEP_SUMMARY
+        else
+          echo "❌ **lodash** - Failed to install" >> $GITHUB_STEP_SUMMARY
+        fi
+
+        if bun pm ls moment >/dev/null 2>&1; then
+          echo "✅ **moment** - Successfully installed from git@github" >> $GITHUB_STEP_SUMMARY
+        else
+          echo "❌ **moment** - Failed to install" >> $GITHUB_STEP_SUMMARY
+        fi
+
+        if bun pm ls zod >/dev/null 2>&1; then
+          echo "✅ **zod** - Successfully installed from github shorthand" >> $GITHUB_STEP_SUMMARY
+        else
+          echo "❌ **zod** - Failed to install" >> $GITHUB_STEP_SUMMARY
+        fi
+
+        if bun pm ls react >/dev/null 2>&1; then
+          echo "✅ **react** - Successfully installed from npm tarball (18.2.0)" >> $GITHUB_STEP_SUMMARY
+        else
+          echo "❌ **react** - Failed to install" >> $GITHUB_STEP_SUMMARY
+        fi
+
+        if bun pm ls bun-types >/dev/null 2>&1; then
+          echo "✅ **bun-types** - Successfully installed from npm" >> $GITHUB_STEP_SUMMARY
+        else
+          echo "❌ **bun-types** - Failed to install" >> $GITHUB_STEP_SUMMARY
+        fi
+
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "### 📋 Final package.json" >> $GITHUB_STEP_SUMMARY
+        echo "\`\`\`json" >> $GITHUB_STEP_SUMMARY
+        cat package.json >> $GITHUB_STEP_SUMMARY
+        echo "\`\`\`" >> $GITHUB_STEP_SUMMARY
