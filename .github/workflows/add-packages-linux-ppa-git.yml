@@ -1,0 +1,199 @@
+name: Add Packages on Linux with Latest Git (PPA)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  add-packages:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Bun
+      uses: oven-sh/setup-bun@v1
+      with:
+        bun-version: latest
+
+    - name: Install Latest Git via PPA
+      run: |
+        echo "🔧 Installing latest Git via PPA..."
+        sudo apt-add-repository ppa:git-core/ppa -y
+        sudo apt-get update
+        sudo apt-get install git -y
+        echo "🔧 Git version after upgrade:"
+        git --version
+        echo "🔧 Git location:"
+        which git
+
+    - name: Initialize package.json if it doesn't exist
+      run: |
+        if [ ! -f package.json ]; then
+          bun init -y
+        fi
+
+    - name: Add dayjs from git
+      run: |
+        echo "🚀 Adding dayjs from git..."
+        bun add git+https://github.com/iamkun/dayjs.git
+        if [ $? -eq 0 ]; then
+          echo "✅ dayjs added successfully"
+          echo "📦 dayjs version info:"
+          bun pm ls dayjs 2>/dev/null || echo "dayjs installed but version info not available"
+        else
+          echo "❌ Failed to add dayjs, but continuing..."
+        fi
+      continue-on-error: true
+
+    - name: Add lodash from git+ssh
+      run: |
+        echo "🚀 Adding lodash from git+ssh..."
+        bun add git+ssh://github.com/lodash/lodash.git#4.17.21
+        if [ $? -eq 0 ]; then
+          echo "✅ lodash added successfully"
+          echo "📦 lodash version info:"
+          bun pm ls lodash 2>/dev/null || echo "lodash installed but version info not available"
+        else
+          echo "❌ Failed to add lodash, but continuing..."
+        fi
+      continue-on-error: true
+
+    - name: Add moment from git@github
+      run: |
+        echo "🚀 Adding moment from git@github..."
+        bun add git@github.com:moment/moment.git
+        if [ $? -eq 0 ]; then
+          echo "✅ moment added successfully"
+          echo "📦 moment version info:"
+          bun pm ls moment 2>/dev/null || echo "moment installed but version info not available"
+        else
+          echo "❌ Failed to add moment, but continuing..."
+        fi
+      continue-on-error: true
+
+    - name: Add zod from github
+      run: |
+        echo "🚀 Adding zod from github..."
+        bun add github:colinhacks/zod
+        if [ $? -eq 0 ]; then
+          echo "✅ zod added successfully"
+          echo "📦 zod version info:"
+          bun pm ls zod 2>/dev/null || echo "zod installed but version info not available"
+        else
+          echo "❌ Failed to add zod, but continuing..."
+        fi
+      continue-on-error: true
+
+    - name: Add react from npm tarball
+      run: |
+        echo "🚀 Adding react from npm tarball..."
+        bun add https://registry.npmjs.org/react/-/react-18.2.0.tgz
+        if [ $? -eq 0 ]; then
+          echo "✅ react added successfully"
+          echo "📦 react version info:"
+          bun pm ls react 2>/dev/null || echo "react installed but version info not available"
+        else
+          echo "❌ Failed to add react, but continuing..."
+        fi
+      continue-on-error: true
+
+    - name: Add bun-types from npm
+      run: |
+        echo "🚀 Adding bun-types from npm..."
+        bun add npm:@types/bun
+        if [ $? -eq 0 ]; then
+          echo "✅ bun-types added successfully"
+          echo "📦 bun-types version info:"
+          bun pm ls bun-types 2>/dev/null || echo "bun-types installed but version info not available"
+        else
+          echo "❌ Failed to add bun-types, but continuing..."
+        fi
+      continue-on-error: true
+
+    - name: Display package.json
+      run: cat package.json
+
+    - name: Display installed packages
+      run: bun pm ls
+
+    - name: Generate installation summary
+      run: |
+        # Get comprehensive system information
+        UBUNTU_VERSION=$(lsb_release -d | cut -f2)
+        UBUNTU_CODENAME=$(lsb_release -c | cut -f2)
+        KERNEL_VERSION=$(uname -r)
+        KERNEL_NAME=$(uname -s)
+        ARCHITECTURE=$(uname -m)
+        CPU_INFO=$(lscpu | grep "Model name:" | cut -d':' -f2- | xargs)
+        MEMORY_INFO=$(free -h | grep "Mem:" | awk '{print $2}')
+        BUN_VERSION=$(bun --version)
+        GIT_VERSION=$(git --version)
+        GIT_PATH=$(which git)
+        UBUNTU_GIT_VERSION=$(dpkg -l | grep git | head -n 1 | awk '{print $3}')
+
+        echo "## 🖥️ System Information (Linux with Latest Git via PPA)" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "🐧 **System Version**: $UBUNTU_VERSION" >> $GITHUB_STEP_SUMMARY
+        echo "📝 **Codename**: $UBUNTU_CODENAME" >> $GITHUB_STEP_SUMMARY
+        echo "🔧 **Kernel Version**: $KERNEL_VERSION ($KERNEL_NAME)" >> $GITHUB_STEP_SUMMARY
+        echo "💻 **Architecture**: $ARCHITECTURE" >> $GITHUB_STEP_SUMMARY
+        echo "🖥️ **CPU**: $CPU_INFO" >> $GITHUB_STEP_SUMMARY
+        echo "🧠 **Memory**: $MEMORY_INFO" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "📦 **Tool Versions**:" >> $GITHUB_STEP_SUMMARY
+        echo "🥟 **Bun Version**: $BUN_VERSION" >> $GITHUB_STEP_SUMMARY
+        echo "🔧 **Git Version**: $GIT_VERSION" >> $GITHUB_STEP_SUMMARY
+        echo "🔍 **Git Path**: $GIT_PATH" >> $GITHUB_STEP_SUMMARY
+        echo "📦 **Ubuntu Git Package Version**: $UBUNTU_GIT_VERSION" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+
+        echo "## 📦 Package Installation Summary" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+
+        # Check each package and add to summary
+        if bun pm ls dayjs >/dev/null 2>&1; then
+          echo "✅ **dayjs** - Successfully installed from git" >> $GITHUB_STEP_SUMMARY
+        else
+          echo "❌ **dayjs** - Failed to install" >> $GITHUB_STEP_SUMMARY
+        fi
+
+        if bun pm ls lodash >/dev/null 2>&1; then
+          echo "✅ **lodash** - Successfully installed from git+ssh (4.17.21)" >> $GITHUB_STEP_SUMMARY
+        else
+          echo "❌ **lodash** - Failed to install" >> $GITHUB_STEP_SUMMARY
+        fi
+
+        if bun pm ls moment >/dev/null 2>&1; then
+          echo "✅ **moment** - Successfully installed from git@github" >> $GITHUB_STEP_SUMMARY
+        else
+          echo "❌ **moment** - Failed to install" >> $GITHUB_STEP_SUMMARY
+        fi
+
+        if bun pm ls zod >/dev/null 2>&1; then
+          echo "✅ **zod** - Successfully installed from github shorthand" >> $GITHUB_STEP_SUMMARY
+        else
+          echo "❌ **zod** - Failed to install" >> $GITHUB_STEP_SUMMARY
+        fi
+
+        if bun pm ls react >/dev/null 2>&1; then
+          echo "✅ **react** - Successfully installed from npm tarball (18.2.0)" >> $GITHUB_STEP_SUMMARY
+        else
+          echo "❌ **react** - Failed to install" >> $GITHUB_STEP_SUMMARY
+        fi
+
+        if bun pm ls bun-types >/dev/null 2>&1; then
+          echo "✅ **bun-types** - Successfully installed from npm" >> $GITHUB_STEP_SUMMARY
+        else
+          echo "❌ **bun-types** - Failed to install" >> $GITHUB_STEP_SUMMARY
+        fi
+
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "### 📋 Final package.json" >> $GITHUB_STEP_SUMMARY
+        echo "\`\`\`json" >> $GITHUB_STEP_SUMMARY
+        cat package.json >> $GITHUB_STEP_SUMMARY
+        echo "\`\`\`" >> $GITHUB_STEP_SUMMARY

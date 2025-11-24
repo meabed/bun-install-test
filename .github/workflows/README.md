@@ -1,6 +1,6 @@
 # GitHub Workflows for Bun Package Installation
 
-This repository contains three GitHub workflows that test installing packages using Bun on different operating systems.
+This repository contains five GitHub workflows that test installing packages using Bun on different operating systems and Git versions.
 
 ## Workflows
 
@@ -15,6 +15,14 @@ This repository contains three GitHub workflows that test installing packages us
 ### 3. Add Packages on macOS 26 (`add-packages-macos-26.yml`)
 - **Platform**: macOS 26 (Tahoe)
 - **Purpose**: Tests individual package installation on macOS 26 specifically
+
+### 4. Add Packages on macOS with Latest Git (`add-packages-macos-brew-git.yml`)
+- **Platform**: macOS (latest) with Homebrew Git
+- **Purpose**: Tests package installation with latest Git version via Homebrew
+
+### 5. Add Packages on Linux with Latest Git (`add-packages-linux-ppa-git.yml`)
+- **Platform**: Ubuntu (latest) with PPA Git
+- **Purpose**: Tests package installation with latest Git version via PPA
 
 ## What Each Workflow Does
 
@@ -82,6 +90,14 @@ Each workflow generates a comprehensive summary that includes:
 - Clear visibility into which packages worked and which didn't
 
 #### Platform-Specific Testing:
-- **Linux**: Tests package installation on Ubuntu with detailed system information
-- **macOS Latest**: Tests package installation on the latest stable macOS version
+- **Linux**: Tests package installation on Ubuntu with standard Git
+- **macOS Latest**: Tests package installation on the latest stable macOS version with standard Git
 - **macOS 26**: Tests package installation specifically on macOS 26 (Tahoe) for version-specific compatibility
+- **macOS Latest + Homebrew Git**: Tests package installation with latest Git from Homebrew
+- **Linux + PPA Git**: Tests package installation with latest Git from PPA repository
+
+#### Git Version Testing:
+The workflows include two variants with upgraded Git versions to test compatibility with the latest Git features:
+- **macOS**: Uses `brew install git` to get the latest Git version
+- **Linux**: Uses PPA repository (`ppa:git-core/ppa`) to get the latest Git version
+- **Standard versions**: Use system-default Git versions for baseline comparison

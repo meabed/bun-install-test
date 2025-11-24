@@ -1,0 +1,14 @@
+{
+  "lockfileVersion": 1,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "dependencies": {
+        "lodash": "git+ssh://github.com/lodash/lodash.git#4.17.21",
+      },
+    },
+  },
+  "packages": {
+    "lodash": ["lodash@git+ssh://github.com/lodash/lodash.git#f299b52f39486275a9e6483b60a410e06520c538", {}, "f299b52f39486275a9e6483b60a410e06520c538"],
+  }
+}
